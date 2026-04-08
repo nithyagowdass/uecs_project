@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - UECS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="marquee-container">
+        <div class="marquee-text">UNIVERSITY EVENT COORDINATION SYSTEM • CREATE YOUR ACCOUNT TO GET STARTED • JOIN THE COMMUNITY •</div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">UECS</div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-wrapper">
+        <div class="glass-card">
+            <h2 style="color:#023e8a; margin-bottom: 10px;">User Registration</h2>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 25px;">Please fill in your details to create an account.</p>
+            
+            <form id="regForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regFullName" placeholder="Enter Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>University Email</label>
+                    <input type="email" id="regEmail" placeholder="name@univ.edu" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPass" placeholder="Create Password" required>
+                </div>
+                
+                <button type="submit" id="regBtn" class="btn-primary">Confirm Registration</button>      
+                
+                <p style="margin-top: 20px; font-size: 0.9rem;">
+                    Already have an account? <a href="login.html" style="color:#023e8a; font-weight:600; text-decoration:none;">Login</a>
+                </p>
+            </form>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="regSuccessModal">
+        <div class="success-popup">
+            <div style="font-size: 50px; color: #28a745; margin-bottom: 10px;">✔</div>
+            <h2 style="color: #333;">Registration Successful!</h2>
+            <p style="color: #666; margin-top: 10px;">Your account has been created successfully. You can now login to access events.</p>
+            <button class="btn-primary" style="margin-top:25px;" onclick="window.location.href='login.html'">Login Now</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('regForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page refresh
+
+            const btn = document.getElementById('regBtn');
+            const email = document.getElementById('regEmail').value;
+            const pass = document.getElementById('regPass').value;
+            const name = document.getElementById('regFullName').value;
+
+            // 1. Start Processing Effect
+            btn.innerText = "Creating Account...";
+            btn.disabled = true;
+            btn.style.background = "#666";
+
+            // 2. Mock Server Delay (1.5 seconds)
+            setTimeout(() => {
+                // 3. Save User to LocalStorage so they can actually Login later
+                const userData = {
+                    name: name,
+                    email: email,
+                    password: pass
+                };
+                
+                // We save it under a unique key for users
+                localStorage.setItem('UECS_USER', JSON.stringify(userData));
+
+                // 4. Show Success Modal
+                document.getElementById('regSuccessModal').style.display = 'flex';
+                
+                // Reset button (just in case)
+                btn.innerText = "Confirm Registration";
+                btn.disabled = false;
+                btn.style.background = "#023e8a";
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

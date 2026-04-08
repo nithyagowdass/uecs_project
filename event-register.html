@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Registration - UECS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="marquee-container">
+        <div class="marquee-text">OFFICIAL EVENT REGISTRATION FORM • PLEASE ENSURE ALL DETAILS ARE ACCURATE • UECS PORTAL</div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">UECS</div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Back to Events</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-wrapper">
+        <div class="glass-card" style="max-width: 600px; padding: 25px 40px;">
+            <h2 id="displayEvent" style="color: #023e8a; margin-bottom: 5px;">Event Registration</h2>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 20px;">Fill in the details to reserve your spot.</p>
+
+            <form id="finalEventForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="regName" placeholder="As per University Records" required>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Roll Number</label>
+                        <input type="text" id="regRoll" placeholder="e.g. 24CS101" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Department</label>
+                        <input type="text" placeholder="e.g. CSE / EEE" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Year of Study</label>
+                        <select style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            <option>1st Year</option>
+                            <option>2nd Year</option>
+                            <option>3rd Year</option>
+                            <option>4th Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Participation</label>
+                        <select id="mode" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            <option>Solo</option>
+                            <option>Team</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Team Name (If any)</label>
+                        <input type="text" placeholder="Leave blank if Solo">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Primary Skill/Role</label>
+                        <input type="text" placeholder="e.g. Coder, Dancer, etc." required>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Contact Number</label>
+                        <input type="tel" placeholder="Active WhatsApp No." required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Dietary Needs</label>
+                        <select style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                            <option>None</option>
+                            <option>Veg</option>
+                            <option>Non-Veg</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="regBtn" class="btn-primary" style="margin-top: 10px;">Confirm Registration</button>
+            </form>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="eventSuccessModal">
+        <div class="success-popup">
+            <h2 style="color: #28a745;">✔ Confirmed!</h2>
+            <p style="margin: 15px 0;">Your registration for the event has been recorded.</p>
+            <button class="btn-primary" onclick="window.location.href='events.html'">Back to Gallery</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const eventName = params.get('event') || "General Event";
+        document.getElementById('displayEvent').innerText = "Register for " + eventName;
+
+        document.getElementById('finalEventForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            // 1. SELECT THE BUTTON
+            const btn = document.getElementById('regBtn');
+            const originalText = btn.innerText;
+
+            // 2. SHOW PROCESSING STATE
+            btn.innerText = "Processing... Please wait";
+            btn.disabled = true;
+            btn.style.background = "#666";
+            btn.style.cursor = "not-allowed";
+
+            // 3. WAIT 1.5 SECONDS (MOCKS SERVER DELAY)
+            setTimeout(() => {
+                // Get Values
+                const sName = document.getElementById('regName').value;
+                const sRoll = document.getElementById('regRoll').value;
+
+                // Create Object
+                const newEntry = { name: sName, roll: sRoll, event: eventName };
+
+                // Save to LocalStorage
+                let currentList = JSON.parse(localStorage.getItem('UECS_REGS')) || [];
+                currentList.push(newEntry);
+                localStorage.setItem('UECS_REGS', JSON.stringify(currentList));
+
+                // SHOW SUCCESS MODAL
+                document.getElementById('eventSuccessModal').style.display = 'flex';
+                
+                // Optional: Reset button in case they close modal (though you redirect anyway)
+                btn.innerText = originalText;
+                btn.disabled = false;
+                btn.style.background = "#023e8a";
+            }, 1500);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Control Center - UECS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-wrapper { display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 20px; }
+        .admin-main-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 100%; max-width: 800px; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: #f8fbff; padding: 15px; border-radius: 12px; border-bottom: 4px solid #023e8a; }
+        .stat-card h4 { font-size: 0.7rem; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-card p { font-size: 1.5rem; font-weight: 800; color: #023e8a; }
+        .search-area { margin-bottom: 20px; display: flex; gap: 10px; }
+        .search-bar { flex: 1; padding: 10px 15px; border-radius: 25px; border: 1px solid #ddd; outline: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th { background: #023e8a; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        #adminLock { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div id="adminLock">
+        <div class="glass-card" style="max-width: 350px;">
+            <h2 style="color:#023e8a">Admin Verify</h2>
+            <input type="password" id="adminPassInput" placeholder="Enter Password" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #ddd;">
+            <button onclick="verifyAdmin()" class="btn-primary">Unlock Dashboard</button>
+            <p id="failMsg" style="color:red; display:none; margin-top:10px; font-size: 0.8rem;">Access Denied: Incorrect Password</p>
+        </div>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+        <header>
+            <nav><div class="logo">UECS ADMIN</div><ul><li><a href="index.html">Home</a></li><li><a href="index.html" style="color:red;">Logout</a></li></ul></nav>
+        </header>
+
+        <main class="admin-wrapper">
+            <div class="admin-main-card">
+                <h2 style="color:#023e8a; margin-bottom: 20px;">Event Registration Control</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Total Registered</h4>
+                        <p id="totalCount">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Popular Event</h4>
+                        <p id="topEvent">N/A</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>System Status</h4>
+                        <p style="color:green; font-size: 1.1rem;">ACTIVE</p>
+                    </div>
+                </div>
+
+                <div class="search-area">
+                    <input type="text" id="adminSearch" class="search-bar" placeholder="Search by name or roll..." onkeyup="filterAdminTable()">
+                    <button onclick="exportToCSV()" class="btn-primary" style="width: auto; padding: 10px 20px; background: #28a745; border: none;">Export to Excel</button>
+                </div>
+
+                <table id="registrationTable">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Event</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminBody">
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function verifyAdmin() {
+            if(document.getElementById('adminPassInput').value === "admin123") {
+                document.getElementById('adminLock').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadRegistrations(); 
+            } else {
+                document.getElementById('failMsg').style.display = 'block';
+            }
+        }
+
+       function loadRegistrations() {
+    const tbody = document.getElementById('adminBody');
+    const data = JSON.parse(localStorage.getItem('UECS_REGS')) || [];
+    
+    tbody.innerHTML = '';
+    document.getElementById('totalCount').innerText = data.length;
+
+    // --- POPULARITY LOGIC ---
+    if (data.length > 0) {
+        const counts = {};
+        data.forEach(reg => {
+            counts[reg.event] = (counts[reg.event] || 0) + 1;
+        });
+        // Find the event with the highest count
+        const popular = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+        document.getElementById('topEvent').innerText = popular;
+    } else {
+        document.getElementById('topEvent').innerText = "N/A";
+    }
+
+    data.forEach((item, index) => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.roll}</td>
+                <td>${item.event}</td>
+                <td><button onclick="removeEntry(${index})" style="color:red; background:none; border:none; cursor:pointer; font-weight:bold;">Remove</button></td>
+            </tr>`;
+    });
+}
+
+        function removeEntry(index) {
+            let data = JSON.parse(localStorage.getItem('UECS_REGS'));
+            data.splice(index, 1);
+            localStorage.setItem('UECS_REGS', JSON.stringify(data));
+            loadRegistrations();
+        }
+
+        function filterAdminTable() {
+            let input = document.getElementById("adminSearch").value.toUpperCase();
+            let tr = document.getElementById("adminBody").getElementsByTagName("tr");
+            for (let i = 0; i < tr.length; i++) {
+                let txt = tr[i].innerText.toUpperCase();
+                tr[i].style.display = txt.indexOf(input) > -1 ? "" : "none";
+            }
+        }
+
+        // EXPORT TO EXCEL FUNCTION
+        function exportToCSV() {
+            const data = JSON.parse(localStorage.getItem('UECS_REGS')) || [];
+            if (data.length === 0) {
+                alert("No data to export!");
+                return;
+            }
+
+            // Create CSV Headers
+            let csvContent = "Student Name,Roll Number,Event\n";
+
+            // Add Data Rows
+            data.forEach(item => {
+                csvContent += `${item.name},${item.roll},${item.event}\n`;
+            });
+
+            // Create Download Link
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'UECS_Student_List.csv');
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
